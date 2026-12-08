@@ -229,105 +229,8 @@
                         "sizeof(B) = 8 bytes (two ints). sizeof(D) = 8 + 4 = 12 bytes (base part + iMem)."
                     ],
                     "code": "#include <iostream>\n\nclass B { int iMem1; int iMem2; };\nclass D : public B { int iMem; };\n\nint main() {\n    std::cout << sizeof(B) << \" \" << sizeof(D) << std::endl;   // 8 12\n}"
-                }
-            ]
-        },
-        {
-            "id": "cpp-interview-basics",
-            "title": "Interview: Basics",
-            "description": "Core C++ interview questions: pointers, references, `const`, `static`, memory and casts.",
-            "questions": [
-                {
-                    "question": "What is the difference between a pointer and a reference?",
-                    "answer": [
-                        "| Pointer | Reference |\n|---|---|\n| Can be `nullptr` | Cannot be null |\n| Can be reassigned to point elsewhere | Bound once, cannot be reseated |\n| Needs `*` to access the value | Used like a normal variable |\n| Has its own address and size | Is an alias for the same object |\n| Can be uninitialised (dangerous) | Must be initialised |"
-                    ],
-                    "code": "#include <iostream>\n\nint main() {\n    int a = 1, b = 2;\n\n    int* p = &a;\n    p = &b;                 // pointer re-pointed\n    std::cout << *p << std::endl;   // 2\n\n    int& r = a;\n    r = b;                  // copies b's value INTO a (not re-binding)\n    std::cout << a << std::endl;    // 2\n}"
                 },
-                {
-                    "question": "Explain the different uses of `const` with pointers.",
-                    "answer": [
-                        "Read the declaration **right to left**:\n- `const int* p` is a pointer to a **const int** (cannot change the value through `p`).\n- `int* const p` is a **const pointer** to int (cannot change where `p` points).\n- `const int* const p` is a const pointer to a const int (neither can change).",
-                        "*Rule:* `const` applies to whatever is on its **left** (or to the right if nothing is on the left)."
-                    ],
-                    "code": "int main() {\n    int a = 1, b = 2;\n\n    const int* p1 = &a;\n    // *p1 = 5;          // error: value is const\n    p1 = &b;              // OK\n\n    int* const p2 = &a;\n    *p2 = 5;              // OK\n    // p2 = &b;           // error: pointer is const\n\n    const int* const p3 = &a;\n    // *p3 = 1; p3 = &b;  // both are errors\n}"
-                },
-                {
-                    "question": "What does the `static` keyword do?",
-                    "answer": [
-                        "`static` has different meanings depending on where it is used:",
-                        "- **Local variable:** keeps its value between calls (lives for the whole program).\n- **Global variable / function:** has *internal linkage* (visible only in that file).\n- **Class data member:** one copy **shared by all objects**.\n- **Class member function:** can be called **without an object** and has no `this` pointer."
-                    ],
-                    "code": "#include <iostream>\n\nvoid counter() {\n    static int count = 0;      // initialised only once\n    ++count;\n    std::cout << count << \" \";\n}\n\nclass Item {\npublic:\n    static int total;          // shared by all objects\n    Item() { ++total; }\n    static int getTotal() { return total; }\n};\nint Item::total = 0;\n\nint main() {\n    counter(); counter(); counter();      // 1 2 3\n    Item a, b;\n    std::cout << Item::getTotal() << std::endl;   // 2\n}"
-                },
-                {
-                    "question": "What is the difference between stack and heap memory?",
-                    "answer": [
-                        "| Stack | Heap |\n|---|---|\n| Automatic allocation (local variables) | Manual (`new` / `delete`) or smart pointers |\n| Very fast | Slower |\n| Limited size (stack overflow) | Large (limited by system memory) |\n| Freed automatically at end of scope | Must be freed (or you get a **leak**) |\n| Memory is contiguous and ordered | Can become fragmented |"
-                    ],
-                    "code": "#include <memory>\n\nint main() {\n    int a = 10;                              // stack\n    int* p = new int(20);                    // heap\n    delete p;                                // must free\n\n    auto s = std::make_unique<int>(30);      // heap, freed automatically\n}"
-                },
-                {
-                    "question": "What is the difference between `new`/`delete` and `malloc`/`free`?",
-                    "answer": [
-                        "| `new` / `delete` | `malloc` / `free` |\n|---|---|\n| C++ operators | C library functions |\n| Call **constructors** / **destructors** | Do **not** call them |\n| Return the right type | Return `void*` (needs a cast) |\n| Throw `std::bad_alloc` on failure | Return `NULL` on failure |\n| Can be overloaded | Cannot be overloaded |",
-                        "**Never mix them:** memory from `new` must be freed with `delete`, and `new[]` with `delete[]`."
-                    ],
-                    "code": "#include <cstdlib>\n\nstruct S { S() {} ~S() {} };\n\nint main() {\n    S* a = new S;             // constructor runs\n    delete a;                 // destructor runs\n\n    S* arr = new S[3];\n    delete[] arr;             // use delete[] for arrays\n\n    void* m = std::malloc(16);   // no constructor\n    std::free(m);\n}"
-                },
-                {
-                    "question": "What are the four C++ casts?",
-                    "answer": [
-                        "- **`static_cast`:** normal, compile-time-checked conversions (`int` to `double`, base to derived without checks).\n- **`dynamic_cast`:** safe **run-time** cast in a polymorphic hierarchy (returns `nullptr` / throws on failure).\n- **`const_cast`:** adds or removes `const`.\n- **`reinterpret_cast`:** reinterprets raw bits as another type (dangerous)."
-                    ],
-                    "code": "#include <iostream>\n\nstruct Base { virtual ~Base() {} };\nstruct Derived : Base { void hello() { std::cout << \"hi\" << std::endl; } };\n\nint main() {\n    double d = 3.9;\n    int i = static_cast<int>(d);               // 3\n\n    Base* b = new Derived;\n    if (Derived* dp = dynamic_cast<Derived*>(b))   // safe downcast\n        dp->hello();\n\n    const int c = 5;\n    int* p = const_cast<int*>(&c);             // legal cast, but do not modify c\n    (void)p; (void)i;\n    delete b;\n}"
-                },
-                {
-                    "question": "What is the difference between `struct` and `class`?",
-                    "answer": [
-                        "The **only** difference is the default access:\n- `struct`: members and inheritance are **public** by default.\n- `class`: members and inheritance are **private** by default.",
-                        "By convention, `struct` is used for simple data holders and `class` for types with behaviour and invariants."
-                    ]
-                },
-                {
-                    "question": "What is undefined behaviour (UB)? Give examples.",
-                    "answer": [
-                        "**Undefined behaviour** means the standard places **no requirement** on what the program does. It may crash, give wrong results, or appear to work.",
-                        "### Common examples",
-                        "- Dereferencing a null or dangling pointer\n- Out-of-bounds array access\n- Signed integer overflow\n- Using an uninitialised variable (erroneous in C++26)\n- Modifying a `const` object\n- Data races\n- Deleting the same pointer twice"
-                    ],
-                    "code": "#include <climits>\n\nint main() {\n    int arr[3] = {1, 2, 3};\n    // int x = arr[5];      // UB: out of bounds\n\n    int big = INT_MAX;\n    // big + 1;              // UB: signed overflow\n\n    int* p = nullptr;\n    // *p = 1;               // UB: null dereference\n    (void)arr; (void)big; (void)p;\n}"
-                },
-                {
-                    "question": "What are `inline`, `volatile` and `mutable`?",
-                    "answer": [
-                        "- **`inline`** allows a function or variable to be defined in several translation units (ODR-safe). It is also a hint to the optimiser.\n- **`volatile`** tells the compiler a value can change outside the program (hardware registers). It is **not** for thread synchronisation. Use `std::atomic` for that.\n- **`mutable`** lets a member change even inside a `const` member function (for example a cache or a mutex)."
-                    ],
-                    "code": "#include <iostream>\n\nclass Cache {\npublic:\n    int get() const {\n        ++hits;                 // allowed because 'hits' is mutable\n        return 42;\n    }\n    int hits_count() const { return hits; }\nprivate:\n    mutable int hits = 0;\n};\n\ninline int twice(int x) { return x * 2; }\n\nint main() {\n    Cache c;\n    c.get(); c.get();\n    std::cout << c.hits_count() << \" \" << twice(4) << std::endl;\n}"
-                },
-                {
-                    "question": "What is the difference between pass-by-value, pass-by-reference and pass-by-pointer?",
-                    "answer": [
-                        "- **By value:** a **copy** is made. Changes do not affect the original.\n- **By reference:** no copy, and changes **do** affect the original. Use `const T&` for large read-only arguments.\n- **By pointer:** like a reference, but the pointer can be `nullptr` and can be reassigned."
-                    ],
-                    "code": "#include <iostream>\n\nvoid byValue(int x)     { x = 100; }\nvoid byRef(int& x)      { x = 100; }\nvoid byPtr(int* x)      { if (x) *x = 100; }\n\nint main() {\n    int a = 1, b = 1, c = 1;\n    byValue(a);\n    byRef(b);\n    byPtr(&c);\n    std::cout << a << \" \" << b << \" \" << c << std::endl;   // 1 100 100\n}"
-                },
-                {
-                    "question": "What is the difference between `#include <file>` and `#include \"file\"`, and why use include guards?",
-                    "answer": [
-                        "- `<file>` searches the **system / standard** include paths.\n- `\"file\"` searches the **current directory first**, then the system paths.",
-                        "**Include guards** (`#ifndef` / `#define` / `#endif`, or `#pragma once`) stop a header from being included twice in one translation unit, which would cause redefinition errors."
-                    ],
-                    "code": "#ifndef MY_HEADER_H\n#define MY_HEADER_H\n\nstruct Point { int x; int y; };\n\n#endif  // MY_HEADER_H\n\n// or simply:\n// #pragma once"
-                }
-            ]
-        },
-        {
-            "id": "cpp-interview-oop",
-            "title": "Interview: OOP",
-            "description": "Object-oriented interview questions: constructors, virtual functions, inheritance and the Rule of 3/5/0.",
-            "questions": [
-                {
+                 {
                     "question": "What are the four pillars of OOP?",
                     "answer": [
                         "1. **Encapsulation:** bundle data and the functions that use it, and hide the internals (`private`).\n2. **Abstraction:** expose only what is needed (interfaces, abstract classes).\n3. **Inheritance:** a class reuses and extends another class.\n4. **Polymorphism:** the same call behaves differently for different types (compile-time: overloading and templates; run-time: virtual functions)."
@@ -424,12 +327,95 @@
                         "It is **required** for `const` members, reference members and base classes without default constructors. It is also **more efficient** because members are not default-constructed and then assigned."
                     ],
                     "code": "#include <string>\n\nclass User {\n    const int id;\n    std::string& ref;\n    std::string name;\npublic:\n    User(int id, std::string& r, std::string n)\n        : id(id), ref(r), name(std::move(n)) {}   // initializer list\n};\n\nint main() {\n    std::string s;\n    User u(1, s, \"Asha\");\n}"
+                },
+                {
+                    "question": "What is the difference between a pointer and a reference?",
+                    "answer": [
+                        "| Pointer | Reference |\n|---|---|\n| Can be `nullptr` | Cannot be null |\n| Can be reassigned to point elsewhere | Bound once, cannot be reseated |\n| Needs `*` to access the value | Used like a normal variable |\n| Has its own address and size | Is an alias for the same object |\n| Can be uninitialised (dangerous) | Must be initialised |"
+                    ],
+                    "code": "#include <iostream>\n\nint main() {\n    int a = 1, b = 2;\n\n    int* p = &a;\n    p = &b;                 // pointer re-pointed\n    std::cout << *p << std::endl;   // 2\n\n    int& r = a;\n    r = b;                  // copies b's value INTO a (not re-binding)\n    std::cout << a << std::endl;    // 2\n}"
+                },
+                {
+                    "question": "Explain the different uses of `const` with pointers.",
+                    "answer": [
+                        "Read the declaration **right to left**:\n- `const int* p` is a pointer to a **const int** (cannot change the value through `p`).\n- `int* const p` is a **const pointer** to int (cannot change where `p` points).\n- `const int* const p` is a const pointer to a const int (neither can change).",
+                        "*Rule:* `const` applies to whatever is on its **left** (or to the right if nothing is on the left)."
+                    ],
+                    "code": "int main() {\n    int a = 1, b = 2;\n\n    const int* p1 = &a;\n    // *p1 = 5;          // error: value is const\n    p1 = &b;              // OK\n\n    int* const p2 = &a;\n    *p2 = 5;              // OK\n    // p2 = &b;           // error: pointer is const\n\n    const int* const p3 = &a;\n    // *p3 = 1; p3 = &b;  // both are errors\n}"
+                },
+                {
+                    "question": "What does the `static` keyword do?",
+                    "answer": [
+                        "`static` has different meanings depending on where it is used:",
+                        "- **Local variable:** keeps its value between calls (lives for the whole program).\n- **Global variable / function:** has *internal linkage* (visible only in that file).\n- **Class data member:** one copy **shared by all objects**.\n- **Class member function:** can be called **without an object** and has no `this` pointer."
+                    ],
+                    "code": "#include <iostream>\n\nvoid counter() {\n    static int count = 0;      // initialised only once\n    ++count;\n    std::cout << count << \" \";\n}\n\nclass Item {\npublic:\n    static int total;          // shared by all objects\n    Item() { ++total; }\n    static int getTotal() { return total; }\n};\nint Item::total = 0;\n\nint main() {\n    counter(); counter(); counter();      // 1 2 3\n    Item a, b;\n    std::cout << Item::getTotal() << std::endl;   // 2\n}"
+                },
+                {
+                    "question": "What is the difference between stack and heap memory?",
+                    "answer": [
+                        "| Stack | Heap |\n|---|---|\n| Automatic allocation (local variables) | Manual (`new` / `delete`) or smart pointers |\n| Very fast | Slower |\n| Limited size (stack overflow) | Large (limited by system memory) |\n| Freed automatically at end of scope | Must be freed (or you get a **leak**) |\n| Memory is contiguous and ordered | Can become fragmented |"
+                    ],
+                    "code": "#include <memory>\n\nint main() {\n    int a = 10;                              // stack\n    int* p = new int(20);                    // heap\n    delete p;                                // must free\n\n    auto s = std::make_unique<int>(30);      // heap, freed automatically\n}"
+                },
+                {
+                    "question": "What is the difference between `new`/`delete` and `malloc`/`free`?",
+                    "answer": [
+                        "| `new` / `delete` | `malloc` / `free` |\n|---|---|\n| C++ operators | C library functions |\n| Call **constructors** / **destructors** | Do **not** call them |\n| Return the right type | Return `void*` (needs a cast) |\n| Throw `std::bad_alloc` on failure | Return `NULL` on failure |\n| Can be overloaded | Cannot be overloaded |",
+                        "**Never mix them:** memory from `new` must be freed with `delete`, and `new[]` with `delete[]`."
+                    ],
+                    "code": "#include <cstdlib>\n\nstruct S { S() {} ~S() {} };\n\nint main() {\n    S* a = new S;             // constructor runs\n    delete a;                 // destructor runs\n\n    S* arr = new S[3];\n    delete[] arr;             // use delete[] for arrays\n\n    void* m = std::malloc(16);   // no constructor\n    std::free(m);\n}"
+                },
+                {
+                    "question": "What are the four C++ casts?",
+                    "answer": [
+                        "- **`static_cast`:** normal, compile-time-checked conversions (`int` to `double`, base to derived without checks).\n- **`dynamic_cast`:** safe **run-time** cast in a polymorphic hierarchy (returns `nullptr` / throws on failure).\n- **`const_cast`:** adds or removes `const`.\n- **`reinterpret_cast`:** reinterprets raw bits as another type (dangerous)."
+                    ],
+                    "code": "#include <iostream>\n\nstruct Base { virtual ~Base() {} };\nstruct Derived : Base { void hello() { std::cout << \"hi\" << std::endl; } };\n\nint main() {\n    double d = 3.9;\n    int i = static_cast<int>(d);               // 3\n\n    Base* b = new Derived;\n    if (Derived* dp = dynamic_cast<Derived*>(b))   // safe downcast\n        dp->hello();\n\n    const int c = 5;\n    int* p = const_cast<int*>(&c);             // legal cast, but do not modify c\n    (void)p; (void)i;\n    delete b;\n}"
+                },
+                {
+                    "question": "What is the difference between `struct` and `class`?",
+                    "answer": [
+                        "The **only** difference is the default access:\n- `struct`: members and inheritance are **public** by default.\n- `class`: members and inheritance are **private** by default.",
+                        "By convention, `struct` is used for simple data holders and `class` for types with behaviour and invariants."
+                    ]
+                },
+                {
+                    "question": "What is undefined behaviour (UB)? Give examples.",
+                    "answer": [
+                        "**Undefined behaviour** means the standard places **no requirement** on what the program does. It may crash, give wrong results, or appear to work.",
+                        "### Common examples",
+                        "- Dereferencing a null or dangling pointer\n- Out-of-bounds array access\n- Signed integer overflow\n- Using an uninitialised variable (erroneous in C++26)\n- Modifying a `const` object\n- Data races\n- Deleting the same pointer twice"
+                    ],
+                    "code": "#include <climits>\n\nint main() {\n    int arr[3] = {1, 2, 3};\n    // int x = arr[5];      // UB: out of bounds\n\n    int big = INT_MAX;\n    // big + 1;              // UB: signed overflow\n\n    int* p = nullptr;\n    // *p = 1;               // UB: null dereference\n    (void)arr; (void)big; (void)p;\n}"
+                },
+                {
+                    "question": "What are `inline`, `volatile` and `mutable`?",
+                    "answer": [
+                        "- **`inline`** allows a function or variable to be defined in several translation units (ODR-safe). It is also a hint to the optimiser.\n- **`volatile`** tells the compiler a value can change outside the program (hardware registers). It is **not** for thread synchronisation. Use `std::atomic` for that.\n- **`mutable`** lets a member change even inside a `const` member function (for example a cache or a mutex)."
+                    ],
+                    "code": "#include <iostream>\n\nclass Cache {\npublic:\n    int get() const {\n        ++hits;                 // allowed because 'hits' is mutable\n        return 42;\n    }\n    int hits_count() const { return hits; }\nprivate:\n    mutable int hits = 0;\n};\n\ninline int twice(int x) { return x * 2; }\n\nint main() {\n    Cache c;\n    c.get(); c.get();\n    std::cout << c.hits_count() << \" \" << twice(4) << std::endl;\n}"
+                },
+                {
+                    "question": "What is the difference between pass-by-value, pass-by-reference and pass-by-pointer?",
+                    "answer": [
+                        "- **By value:** a **copy** is made. Changes do not affect the original.\n- **By reference:** no copy, and changes **do** affect the original. Use `const T&` for large read-only arguments.\n- **By pointer:** like a reference, but the pointer can be `nullptr` and can be reassigned."
+                    ],
+                    "code": "#include <iostream>\n\nvoid byValue(int x)     { x = 100; }\nvoid byRef(int& x)      { x = 100; }\nvoid byPtr(int* x)      { if (x) *x = 100; }\n\nint main() {\n    int a = 1, b = 1, c = 1;\n    byValue(a);\n    byRef(b);\n    byPtr(&c);\n    std::cout << a << \" \" << b << \" \" << c << std::endl;   // 1 100 100\n}"
+                },
+                {
+                    "question": "What is the difference between `#include <file>` and `#include \"file\"`, and why use include guards?",
+                    "answer": [
+                        "- `<file>` searches the **system / standard** include paths.\n- `\"file\"` searches the **current directory first**, then the system paths.",
+                        "**Include guards** (`#ifndef` / `#define` / `#endif`, or `#pragma once`) stop a header from being included twice in one translation unit, which would cause redefinition errors."
+                    ],
+                    "code": "#ifndef MY_HEADER_H\n#define MY_HEADER_H\n\nstruct Point { int x; int y; };\n\n#endif  // MY_HEADER_H\n\n// or simply:\n// #pragma once"
                 }
             ]
         },
         {
             "id": "cpp-interview-memory",
-            "title": "Interview: Memory and Modern C++",
+            "title": "Memory and Modern C++",
             "description": "RAII, smart pointers in depth, move semantics, perfect forwarding and copy elision.",
             "questions": [
                 {
