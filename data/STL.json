@@ -1933,6 +1933,85 @@
             "**Remember:** container owns; view observes.",
             "**Interview tip:** State the use case, iterator requirements and time complexity where relevant."
           ]
+        },
+        {
+            "id": "cpp-interview-stl",
+            "title": "Interview: STL",
+            "description": "Containers, iterators, algorithms and strings: the questions asked most often.",
+            "questions": [
+                {
+                    "question": "Compare `vector`, `list`, `deque` and `array`.",
+                    "answer": [
+                        "| Container | Memory | Random access | Insert / erase middle | Notes |\n|---|---|---|---|---|\n| `vector` | Contiguous, dynamic | O(1) | O(n) | Best default |\n| `array` | Contiguous, fixed size | O(1) | n/a | Size known at compile time |\n| `deque` | Chunks | O(1) | O(n) | Fast at both ends |\n| `list` | Doubly linked nodes | O(n) | O(1) with iterator | Poor cache use |"
+                    ]
+                },
+                {
+                    "question": "What is the difference between `size` and `capacity` of a `vector`? When do iterators get invalidated?",
+                    "answer": [
+                        "- **`size()`** is the number of elements.\n- **`capacity()`** is how many elements fit before a reallocation.\n- `reserve(n)` allocates in advance, so there are fewer reallocations.",
+                        "### Iterator invalidation",
+                        "- `push_back` that **reallocates** invalidates **all** iterators and references.\n- `insert` / `erase` invalidate iterators **at and after** that position."
+                    ],
+                    "code": "#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v;\n    v.reserve(100);                  // capacity 100, size 0\n    for (int i = 0; i < 5; ++i) v.push_back(i);\n    std::cout << v.size() << \" \" << v.capacity() << std::endl;   // 5 100\n\n    auto it = v.begin();\n    v.erase(it);                     // 'it' is now invalid\n}"
+                },
+                {
+                    "question": "What is the difference between `push_back` and `emplace_back`?",
+                    "answer": [
+                        "- **`push_back(x)`** adds an **existing** (or temporary) object, which is copied or moved.\n- **`emplace_back(args...)`** **constructs the element in place** from the arguments, avoiding a temporary."
+                    ],
+                    "code": "#include <string>\n#include <vector>\n\nstruct Person {\n    std::string name;\n    int age;\n    Person(std::string n, int a) : name(std::move(n)), age(a) {}\n};\n\nint main() {\n    std::vector<Person> v;\n    v.push_back(Person(\"Asha\", 25));   // builds a temporary, then moves\n    v.emplace_back(\"Neha\", 30);        // built directly inside the vector\n}"
+                },
+                {
+                    "question": "What is the difference between `map` and `unordered_map`?",
+                    "answer": [
+                        "| `std::map` | `std::unordered_map` |\n|---|---|\n| Red-black tree | Hash table |\n| Keys **sorted** | No order |\n| O(log n) operations | O(1) average, O(n) worst |\n| Needs `operator<` | Needs hash and `==` |\n| Stable iterator order | Rehash can invalidate iterators |"
+                    ],
+                    "code": "#include <iostream>\n#include <map>\n#include <unordered_map>\n\nint main() {\n    std::map<int, char> m{{3, 'c'}, {1, 'a'}, {2, 'b'}};\n    for (auto& [k, v] : m) std::cout << k << v << \" \";     // sorted: 1a 2b 3c\n    std::cout << std::endl;\n\n    std::unordered_map<int, char> u{{3, 'c'}, {1, 'a'}};\n    std::cout << u.at(3) << std::endl;\n}"
+                },
+                {
+                    "question": "How does `operator[]` on a `map` differ from `at()` and `find()`?",
+                    "answer": [
+                        "- **`m[key]`** **inserts** a default value if the key is missing.\n- **`m.at(key)`** throws `std::out_of_range` if the key is missing.\n- **`m.find(key)`** returns an iterator (`end()` if missing) and never inserts.\n- **`m.contains(key)`** (C++20) is a simple yes/no check."
+                    ],
+                    "code": "#include <iostream>\n#include <map>\n#include <string>\n\nint main() {\n    std::map<std::string, int> m;\n\n    int a = m[\"x\"];                 // inserts \"x\" with value 0\n    std::cout << m.size() << std::endl;   // 1\n\n    auto it = m.find(\"y\");\n    std::cout << (it == m.end()) << std::endl;   // 1: not found, nothing inserted\n\n    try { m.at(\"z\"); }\n    catch (const std::out_of_range&) { std::cout << \"missing\" << std::endl; }\n    (void)a;\n}"
+                },
+                {
+                    "question": "What is the erase-remove idiom?",
+                    "answer": [
+                        "`std::remove` / `std::remove_if` only **move** unwanted elements to the end and return a new logical end. You must call `erase` to actually shrink the container.",
+                        "In C++20, `std::erase` / `std::erase_if` do both in one call."
+                    ],
+                    "code": "#include <algorithm>\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> v{1, 2, 3, 4, 5, 6};\n\n    // classic idiom (all versions)\n    v.erase(std::remove_if(v.begin(), v.end(),\n                           [](int x) { return x % 2 == 0; }),\n            v.end());\n\n    std::cout << v.size() << std::endl;     // 3\n\n    // C++20\n    std::erase_if(v, [](int x) { return x > 3; });\n}"
+                },
+                {
+                    "question": "How do you sort with a custom comparator? What are common STL algorithms?",
+                    "answer": [
+                        "Pass a lambda that returns `true` if the **first argument should come before the second**.",
+                        "### Common algorithms",
+                        "- `std::sort`, `std::stable_sort`, `std::partial_sort`\n- `std::find`, `std::find_if`, `std::binary_search`, `std::lower_bound`\n- `std::count`, `std::count_if`, `std::accumulate`\n- `std::transform`, `std::for_each`\n- `std::reverse`, `std::unique`, `std::max_element`, `std::min_element`"
+                    ],
+                    "code": "#include <algorithm>\n#include <iostream>\n#include <numeric>\n#include <string>\n#include <vector>\n\nint main() {\n    std::vector<std::string> names{\"Charlie\", \"Al\", \"Bob\"};\n    std::sort(names.begin(), names.end(),\n              [](const std::string& a, const std::string& b) {\n                  return a.size() < b.size();       // shortest first\n              });\n\n    std::vector<int> v{1, 2, 3, 4};\n    int sum = std::accumulate(v.begin(), v.end(), 0);\n    auto it = std::find(v.begin(), v.end(), 3);\n\n    std::cout << names[0] << \" \" << sum << \" \" << (it != v.end()) << std::endl;\n}"
+                },
+                {
+                    "question": "What is the difference between `std::string` and `std::string_view`? What is the small string optimisation?",
+                    "answer": [
+                        "- **`std::string`** owns and may allocate its characters.\n- **`std::string_view`** only looks at characters owned by someone else (no copy).\n- **SSO** (small string optimisation): short strings (about 15 to 22 characters, depends on implementation) are stored **inside the string object**, with no heap allocation."
+                    ]
+                },
+                {
+                    "question": "What are the iterator categories?",
+                    "answer": [
+                        "From weakest to strongest:\n1. **Input:** read once, move forward\n2. **Output:** write once, move forward\n3. **Forward:** multi-pass, forward only (`forward_list`)\n4. **Bidirectional:** forward and backward (`list`, `map`)\n5. **Random access:** jump to any position (`vector`, `deque`)\n6. **Contiguous** (C++20): random access over contiguous memory (`vector`, `array`)"
+                    ]
+                },
+                {
+                    "question": "What is `priority_queue`, `stack` and `queue`?",
+                    "answer": [
+                        "These are **container adaptors**:\n- **`stack`** is LIFO (`push`, `pop`, `top`).\n- **`queue`** is FIFO (`push`, `pop`, `front`).\n- **`priority_queue`** gives the **largest** element first (max-heap by default)."
+                    ],
+                    "code": "#include <functional>\n#include <iostream>\n#include <queue>\n#include <stack>\n#include <vector>\n\nint main() {\n    std::stack<int> s;  s.push(1); s.push(2);\n    std::cout << s.top() << std::endl;                   // 2\n\n    std::queue<int> q;  q.push(1); q.push(2);\n    std::cout << q.front() << std::endl;                 // 1\n\n    std::priority_queue<int> maxHeap;\n    maxHeap.push(5); maxHeap.push(9); maxHeap.push(1);\n    std::cout << maxHeap.top() << std::endl;             // 9\n\n    std::priority_queue<int, std::vector<int>, std::greater<int>> minHeap;\n    minHeap.push(5); minHeap.push(1);\n    std::cout << minHeap.top() << std::endl;             // 1\n}"
+                }
+            ]
         }
       ]
     }
