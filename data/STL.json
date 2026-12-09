@@ -1933,8 +1933,10 @@
             "**Remember:** container owns; view observes.",
             "**Interview tip:** State the use case, iterator requirements and time complexity where relevant."
           ]
-        },
-        {
+        }
+      ]
+    },
+     {
             "id": "cpp-interview-stl",
             "title": "Interview: STL",
             "description": "Containers, iterators, algorithms and strings: the questions asked most often.",
@@ -2013,7 +2015,5 @@
                 }
             ]
         }
-      ]
-    }
   ]
 }
